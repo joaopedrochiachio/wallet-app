@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { MacSegmentedControl } from "@/components/ui/macos/SegmentedControl";
 import { AppearanceCard } from "@/components/profile/AppearanceCard";
+import { ExpenseCategoriesCard } from "@/components/profile/ExpenseCategoriesCard";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -445,6 +446,7 @@ export default function ProfilePage() {
       {activeTab === "account" && (
         <form onSubmit={handleSaveProfileData} className="space-y-5 animate-in fade-in duration-300">
           <AppearanceCard />
+          <ExpenseCategoriesCard onSaved={showToast} />
           <div className="bg-white rounded-[26px] overflow-hidden border border-black/[0.04] shadow-[0_2px_12px_rgba(0,0,0,0.04)] font-sans">
             <div className="p-5 sm:p-6 pb-3 border-b border-black/[0.05] flex items-center justify-between">
               <div>

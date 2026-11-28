@@ -250,11 +250,11 @@ export function parseQuickExpenseText(
     lowerTitle.includes("restaurante") ||
     lowerTitle.includes("ifood") ||
     lowerTitle.includes("café") ||
-    lowerTitle.includes("padaria") ||
-    lowerTitle.includes("mercado") ||
-    lowerTitle.includes("supermercado")
+    lowerTitle.includes("padaria")
   ) {
     category = "Alimentação";
+  } else if (/\b(academia|smart ?fit|bluefit|crossfit|treino|futebol|futsal|quadra|natação|pilates|personal|esporte|corrida|beach tennis|tênis|bike)\b/.test(lowerTitle)) {
+    category = "Esporte";
   } else if (
     lowerTitle.includes("uber") ||
     lowerTitle.includes("99") ||

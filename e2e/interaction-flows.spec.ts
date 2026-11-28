@@ -43,7 +43,7 @@ test.beforeAll(async () => {
           window.__calls=[...(window.__calls||[]),{kind,...JSON.parse(JSON.stringify(payload))}];
         };
         const cardStatements=useMemo(()=>Object.fromEntries(cards.filter(c=>c.type==="credit").map(c=>[c.id,buildCardStatement(c,transactions,[],{today:new Date()})])),[transactions]);
-        const wallet={cards,cardStatements,moveCardCharge:async()=>{},removeCardCharge:async()=>{},endRecurringItemFrom:async()=>{},activeCard:cards.find(c=>c.id===active),selectCard:setActive,accountOptions:cards.map(c=>c.name),transactions,recurringItems:[],goals:[],isDataLoaded:true,mainBalance:1000,userProfile:{name:"Pessoa teste",persona:"guardian",categoryBudgets:[]},
+        const wallet={expenseCategories:["Mercado","Delivery & Restaurantes","Esporte & Academia","Transporte & Combustível","Moradia & Contas","Assinaturas & Lazer","Saúde & Farmácia","Compras & Roupas","Educação","Investimentos & Metas","Outros"],saveExpenseCategories:async()=>({renamedTransactions:0}),cards,cardStatements,moveCardCharge:async()=>{},removeCardCharge:async()=>{},endRecurringItemFrom:async()=>{},activeCard:cards.find(c=>c.id===active),selectCard:setActive,accountOptions:cards.map(c=>c.name),transactions,recurringItems:[],goals:[],isDataLoaded:true,mainBalance:1000,userProfile:{name:"Pessoa teste",persona:"guardian",categoryBudgets:[]},
           getMonthlyProjection:()=>({cardInstallments:0,recurringCreditTotal:0}),
           addTransaction:async tx=>record("add",{transaction:tx}),
           updateTransaction:async(id,updates)=>{await record("update",{id,updates});setTransactions(items=>items.map(tx=>tx.id===id?{...tx,...updates}:tx));},
@@ -93,7 +93,7 @@ test("captura rápida mostra a conta correta, preserva entrada em falha e permit
   await expect(page.getByRole("alert")).toHaveText("Falha simulada. Tente novamente.");
   await expect(input).toHaveValue("Almoço 35 no Pix");
   await page.getByRole("button", { name: /Salvar gasto/ }).click();
-  expect((await calls(page))[0]).toMatchObject({ transaction: { amount: 35, cardId: "account", category: "Alimentação & Delivery" } });
+  expect((await calls(page))[0]).toMatchObject({ transaction: { amount: 35, cardId: "account", category: "Delivery & Restaurantes" } });
 });
 
 test("lançamento acompanha o cartão selecionado e Hoje muda na virada do dia", async ({ page }) => {

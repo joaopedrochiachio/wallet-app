@@ -120,6 +120,7 @@ export async function buildAppFixture() {
         }
         const noop = async () => {};
         const wallet = {
+          expenseCategories:["Mercado","Delivery & Restaurantes","Esporte & Academia","Transporte & Combustível","Moradia & Contas","Assinaturas & Lazer","Saúde & Farmácia","Compras & Roupas","Educação","Investimentos & Metas","Outros"],saveExpenseCategories:async()=>({renamedTransactions:0}),
           userProfile, cards, activeCardId: "nubank", activeCard: cards[1], transactions, recurringItems, goals, isDataLoaded: true,
           mainBalance: 128450.37, totalInvoices: 30508, monthIncome: 18750.5, monthExpense: 9800,
           accountOptions: cards.map(c => c.name),

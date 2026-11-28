@@ -25,6 +25,8 @@ export interface UserProfile {
   isOnboarded?: boolean;
   lgpdConsent?: LgpdConsentRecord;
   categoryBudgets?: CategoryBudget[];
+  /** Categorias de gasto personalizadas no Perfil. Ausente = lista padrão. */
+  expenseCategories?: string[];
 }
 
 export interface CategoryBudget {

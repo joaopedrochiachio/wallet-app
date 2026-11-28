@@ -38,7 +38,7 @@ test.beforeAll(async () => {
         if(window.__failGoalMovement){window.__failGoalMovement=false;throw new Error("Falha simulada. Tente novamente.");}
         await commitGoalOperation(state,{action,goalId,amount,operationId,accountId:source.type==="account"?"checking":undefined,occurredAt:new Date().toISOString()});publish();
       };
-      const wallet={userProfile:state.profile,cards:[state.data.get("cards/checking"),state.data.get("cards/credit")],transactions:[...state.baseTransactions,...entries()],recurringItems:state.recurring,goals:[...state.data.entries()].filter(([key])=>key.startsWith("goals/")&&key.split("/").length===2).map(([,value])=>value),mainBalance:calculateCheckingBalance(state.data.get("cards/checking"),entries()),saveCategoryBudgets:async budgets=>{state.profile={...state.profile,categoryBudgets:budgets};publish();},realizeRecurringItemNow:async(item,year,month,amount)=>{const period=year+"-"+String(month+1).padStart(2,"0");const id="transactions/rec-"+item.id+period;if(!state.data.has(id))state.data.set(id,{amount,type:item.type==="income"?"in":"out",description:item.title,paymentMethod:item.account,cardId:item.cardId,recurringItemId:item.id,periodKey:period,occurredAt:new Date().toISOString()});state.recurring=state.recurring.map(raw=>raw.id===item.id?{...raw,realizedPeriods:[period]}:raw);publish();},contributeToGoal:(id,amount,source,op)=>move("contribute",id,amount,source,op),withdrawFromGoal:(id,amount,source,op)=>move("withdraw",id,amount,source,op),updateGoal:async(id,updates)=>{state.data.set("goals/"+id,{...state.data.get("goals/"+id),...updates});publish();},deleteGoal:()=>{},addGoal:async()=>{},addTransaction:async()=>{}};
+      const wallet={expenseCategories:["Mercado","Delivery & Restaurantes","Esporte & Academia","Transporte & Combustível","Moradia & Contas","Assinaturas & Lazer","Saúde & Farmácia","Compras & Roupas","Educação","Investimentos & Metas","Outros"],saveExpenseCategories:async()=>({renamedTransactions:0}),userProfile:state.profile,cards:[state.data.get("cards/checking"),state.data.get("cards/credit")],transactions:[...state.baseTransactions,...entries()],recurringItems:state.recurring,goals:[...state.data.entries()].filter(([key])=>key.startsWith("goals/")&&key.split("/").length===2).map(([,value])=>value),mainBalance:calculateCheckingBalance(state.data.get("cards/checking"),entries()),saveCategoryBudgets:async budgets=>{state.profile={...state.profile,categoryBudgets:budgets};publish();},realizeRecurringItemNow:async(item,year,month,amount)=>{const period=year+"-"+String(month+1).padStart(2,"0");const id="transactions/rec-"+item.id+period;if(!state.data.has(id))state.data.set(id,{amount,type:item.type==="income"?"in":"out",description:item.title,paymentMethod:item.account,cardId:item.cardId,recurringItemId:item.id,periodKey:period,occurredAt:new Date().toISOString()});state.recurring=state.recurring.map(raw=>raw.id===item.id?{...raw,realizedPeriods:[period]}:raw);publish();},contributeToGoal:(id,amount,source,op)=>move("contribute",id,amount,source,op),withdrawFromGoal:(id,amount,source,op)=>move("withdraw",id,amount,source,op),updateGoal:async(id,updates)=>{state.data.set("goals/"+id,{...state.data.get("goals/"+id),...updates});publish();},deleteGoal:()=>{},addGoal:async()=>{},addTransaction:async()=>{}};
       return <Context.Provider value={wallet}>{children}</Context.Provider>;
     }
   ` });
@@ -60,7 +60,7 @@ for (const width of [320, 390, 1280]) {
     const budgets = page.getByTestId("category-budgets");
     await expect(budgets.getByText("Perto do limite", { exact: true })).toBeVisible();
     await expect(budgets.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "84");
-    await budgets.getByRole("button", { name: "Editar limite de Alimentação & Delivery", exact: true }).click();
+    await budgets.getByRole("button", { name: "Editar limite de Delivery & Restaurantes", exact: true }).click();
     await budgets.getByRole("textbox", { name: "Limite mensal em reais" }).fill("600,00");
     await budgets.getByRole("button", { name: "Salvar limite", exact: true }).click();
     await expect(budgets.getByText("Dentro do limite", { exact: true })).toBeVisible();
@@ -88,6 +88,8 @@ test("conta vencida só altera o saldo quando o usuário confirma", async ({ pag
 test("novo gasto avisa quando ultrapassaria o orçamento", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Novo gasto", exact: true }).click();
+  await page.getByRole("combobox", { name: "Categoria", exact: true }).click();
+  await page.getByRole("option", { name: "Delivery & Restaurantes", exact: true }).click();
   await page.getByPlaceholder("0,00", { exact: true }).fill("100,00");
   await expect(page.getByText(/Com este lançamento.*104%/)).toBeVisible();
 });

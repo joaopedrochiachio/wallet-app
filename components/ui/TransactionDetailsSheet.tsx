@@ -13,7 +13,8 @@ import {
 import type { CardItem, TransactionItem } from "@/context/WalletContext";
 import type { TransactionUpdateInput } from "@/lib/services/transactionsService";
 import { formatAccountLabel, matchesLedgerCard } from "@/lib/utils/ledger";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, normalizeCategory } from "@/lib/utils/categories";
+import { INCOME_CATEGORIES, normalizeCategory, withCurrentCategory } from "@/lib/utils/categories";
+import { useWallet } from "@/context/WalletContext";
 import { Portal } from "./Portal";
 import { sanitizeTextInput, validateCurrency } from "@/lib/utils/security";
 import { PopUpButton } from "@/components/ui/macos/PopUpButton";
@@ -47,6 +48,7 @@ export function TransactionDetailsSheet({
   onSave,
   onDelete,
 }: TransactionDetailsSheetProps) {
+  const { expenseCategories } = useWallet();
   const [title, setTitle] = useState(transaction.title);
   const [amountInput, setAmountInput] = useState(
     transaction.amount.toLocaleString("pt-BR", {
@@ -55,7 +57,7 @@ export function TransactionDetailsSheet({
     })
   );
   const [type, setType] = useState<TransactionItem["type"]>(transaction.type);
-  const [category, setCategory] = useState(normalizeCategory(transaction.category));
+  const [category, setCategory] = useState(normalizeCategory(transaction.category, expenseCategories));
   const [account, setAccount] = useState(transaction.account);
   const [dateInput, setDateInput] = useState(toDateInput(transaction));
   const [saving, setSaving] = useState(false);
@@ -67,7 +69,7 @@ export function TransactionDetailsSheet({
   const isInvoicePayment = transaction.kind === "invoice_payment" || transaction.kind === "invoice_settlement";
   const canEdit = !isGoalMovement && (transaction.kind === "regular" || !transaction.kind);
   const fieldsAreEditable = canEdit && isEditing && !saving;
-  const categories = type === "receita" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const categories = withCurrentCategory(type === "receita" ? INCOME_CATEGORIES : expenseCategories, category);
   const checkingAccounts = cards
     .filter((card) => card.type === "checking")
     .map((card) => card.name);
@@ -86,7 +88,7 @@ export function TransactionDetailsSheet({
 
   const handleTypeChange = (nextType: TransactionItem["type"]) => {
     setType(nextType);
-    setCategory(nextType === "receita" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]);
+    setCategory(nextType === "receita" ? INCOME_CATEGORIES[0] : expenseCategories[0]);
     if (nextType === "receita" && !checkingAccounts.includes(account)) {
       setAccount(checkingAccounts[0] || accounts[0] || "Débito/Pix");
     }
@@ -101,7 +103,7 @@ export function TransactionDetailsSheet({
       })
     );
     setType(transaction.type);
-    setCategory(normalizeCategory(transaction.category));
+    setCategory(normalizeCategory(transaction.category, expenseCategories));
     setAccount(transaction.account);
     setDateInput(toDateInput(transaction));
     setError(null);

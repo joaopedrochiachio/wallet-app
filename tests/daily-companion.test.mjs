@@ -49,7 +49,7 @@ test("parseQuickExpenseText: reconhece valor, categoria e cartão de crédito es
   const res1 = parseQuickExpenseText("Almoço 38,50 no nubank", cards);
   assert.equal(res1.amount, 38.5);
   assert.equal(res1.title, "Almoço");
-  assert.equal(res1.category, "Alimentação & Delivery");
+  assert.equal(res1.category, "Delivery & Restaurantes");
   assert.equal(res1.account, "Nubank");
   assert.equal(res1.cardId, "nubank-123");
 
@@ -103,7 +103,7 @@ test("captura rápida distingue crédito e Pix mesmo com conta corrente primeiro
 });
 
 test("captura rápida usa as categorias do formulário, diferenciando mercado e marketplace", () => {
-  for (const [text, expected] of [["Almoço 35", "Alimentação & Delivery"], ["Mercado 150", "Supermercado"], ["Mercado Livre 150", "Compras & Roupas"], ["Internet 100", "Moradia & Contas"]]) {
+  for (const [text, expected] of [["Almoço 35", "Delivery & Restaurantes"], ["iFood 42", "Delivery & Restaurantes"], ["Mercado 150", "Mercado"], ["Academia 120", "Esporte & Academia"], ["Futebol 30", "Esporte & Academia"], ["Mercado Livre 150", "Compras & Roupas"], ["Internet 100", "Moradia & Contas"]]) {
     assert.equal(parseQuickExpenseText(text).category, expected);
   }
 });

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useCalendarDay } from "@/lib/hooks/useCalendarDay";
 import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2, Wallet } from "lucide-react";
 import { useWallet } from "@/context/WalletContext";
-import { EXPENSE_CATEGORIES, normalizeCategory } from "@/lib/utils/categories";
+import { normalizeCategory } from "@/lib/utils/categories";
 import { getCategoryBudgetProgress } from "@/lib/utils/categoryBudgets";
 import { validateCurrency } from "@/lib/utils/security";
 import type { CategoryBudget } from "@/types";
@@ -13,20 +13,21 @@ import { PopUpButton } from "@/components/ui/macos/PopUpButton";
 const money = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export function CategoryBudgets() {
-  const { userProfile, transactions, saveCategoryBudgets } = useWallet();
-  const budgets = userProfile.categoryBudgets || [];
+  const { userProfile, transactions, saveCategoryBudgets, expenseCategories } = useWallet();
+  // Orçamentos antigos ("Alimentação & Delivery") aparecem com o nome atual da categoria.
+  const budgets = (userProfile.categoryBudgets || []).map((budget) => ({ ...budget, category: normalizeCategory(budget.category, expenseCategories) }));
   const [monthOffset, setMonthOffset] = useState(0);
   const now = useCalendarDay();
   const month = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
   const progress = getCategoryBudgetProgress(budgets, transactions, month.getFullYear(), month.getMonth());
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [category, setCategory] = useState(EXPENSE_CATEGORIES[0]);
+  const [category, setCategory] = useState(expenseCategories[0]);
   const [amount, setAmount] = useState("");
   const [alertPercent, setAlertPercent] = useState("80");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const categories = Array.from(new Set([...EXPENSE_CATEGORIES, ...transactions.filter((tx) => tx.type === "despesa").map((tx) => normalizeCategory(tx.category)), ...budgets.map((budget) => normalizeCategory(budget.category))]));
+  const categories = Array.from(new Set([...expenseCategories, ...budgets.map((budget) => normalizeCategory(budget.category, expenseCategories))]));
   const alerts = progress.filter((budget) => budget.status !== "normal");
 
   const openForm = (budget?: CategoryBudget) => {

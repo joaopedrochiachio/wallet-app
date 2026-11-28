@@ -11,7 +11,8 @@ import {
   Landmark,
 } from "lucide-react";
 import type { CardItem, RecurringItem } from "@/types";
-import { EXPENSE_CATEGORIES } from "@/lib/utils/categories";
+import { withCurrentCategory } from "@/lib/utils/categories";
+import { useWallet } from "@/context/WalletContext";
 import { AppleConfirmModal } from "./AppleConfirmModal";
 import { Portal } from "./Portal";
 import { AutoConfirmToggle } from "./AutoConfirmToggle";
@@ -71,11 +72,12 @@ function EditRecurringModalInner({
   onSave,
   onDelete,
 }: InnerProps) {
+  const { expenseCategories } = useWallet();
   const override = currentPeriodKey ? item.overrides?.[currentPeriodKey] : undefined;
   const initialTitle = override?.title || item.title || "";
   const initialAmount = override?.amount ?? item.amount ?? 0;
   const initialAccount = override?.account || item.account || accounts[0] || "NuBank";
-  const initialCategory = override?.category || item.category || EXPENSE_CATEGORIES[0];
+  const initialCategory = override?.category || item.category || expenseCategories[0];
   const initialDueDay = override?.dueDay || item.dueDay || 10;
   const initialDurationMode: "continuous" | "installments" =
     !item.installmentsCount || item.installmentsCount <= 0 ? "continuous" : "installments";
@@ -311,7 +313,7 @@ function EditRecurringModalInner({
                   onChange={setCategory}
                   ariaLabel="Categoria"
                   fullWidth
-                  options={EXPENSE_CATEGORIES.map((cat) => ({ value: cat, label: cat }))}
+                  options={withCurrentCategory(expenseCategories, category).map((cat) => ({ value: cat, label: cat }))}
                 />
               </div>
             </div>

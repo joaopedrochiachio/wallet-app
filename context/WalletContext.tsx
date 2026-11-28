@@ -44,6 +44,14 @@ import {
 import { processDueOccurrencesForUser } from "@/lib/services/timeProgressionService";
 import { buildInstallmentPurchasePlan } from "@/lib/utils/installments";
 import { validateCategoryBudgets } from "@/lib/utils/categoryBudgets";
+import {
+  buildCategoryRenamePlan,
+  normalizeCategory,
+  resolveExpenseCategories,
+  validateExpenseCategoryDraft,
+  type ExpenseCategoryDraft,
+} from "@/lib/utils/categories";
+import { applyCategoryRenameWrites } from "@/lib/services/categoriesService";
 import { getPendingDueOccurrences } from "@/lib/utils/timeProgression";
 import { hasRecordedRecurringOccurrence } from "@/lib/utils/recurringOccurrences";
 import { getBillCoverageForPeriod, goalBillOperationId, type BillCoverage } from "@/lib/utils/goalBills";
@@ -191,6 +199,10 @@ interface WalletContextType {
   deleteCard: (cardId: string) => void;
   updateUserProfile: (profile: Partial<UserProfile>) => void;
   saveCategoryBudgets: (budgets: CategoryBudget[]) => Promise<void>;
+  /** Categorias de gasto da pessoa (personalizadas no Perfil ou padrão). */
+  expenseCategories: string[];
+  /** Salva a lista do Perfil e renomeia a categoria nos lançamentos, planejamento e orçamentos. */
+  saveExpenseCategories: (drafts: ExpenseCategoryDraft[]) => Promise<{ renamedTransactions: number }>;
   addTransaction: (tx: Omit<TransactionItem, "id">) => Promise<void>;
   reconcileCheckingBalance: (cardId: string, targetBalance: number) => Promise<number>;
   updateTransaction: (id: string, updates: TransactionUpdateInput) => Promise<void>;
@@ -634,6 +646,52 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     await saveUserProfile(user.uid, { categoryBudgets });
     setUserProfile((previous) => ({ ...previous, categoryBudgets }));
   }, [user]);
+
+  const expenseCategories = useMemo(
+    () => resolveExpenseCategories(userProfile.expenseCategories),
+    [userProfile.expenseCategories]
+  );
+
+  // Nomes antigos ("Supermercado", "Alimentação & Delivery"...) aparecem com o nome atual,
+  // sem reescrever o histórico salvo.
+  const normalizedTransactions = useMemo(
+    () => transactions.map((tx) => {
+      if (tx.type !== "despesa") return tx;
+      const category = normalizeCategory(tx.category, expenseCategories);
+      return category === tx.category ? tx : { ...tx, category };
+    }),
+    [transactions, expenseCategories]
+  );
+
+  const normalizedRecurringItems = useMemo(
+    () => recurringItems.map((item) => {
+      if (item.type === "income") return item;
+      const category = normalizeCategory(item.category, expenseCategories);
+      let overrides = item.overrides;
+      for (const [period, override] of Object.entries(item.overrides || {})) {
+        if (!override.category) continue;
+        const next = normalizeCategory(override.category, expenseCategories);
+        if (next !== override.category) overrides = { ...overrides, [period]: { ...override, category: next } };
+      }
+      return category === item.category && overrides === item.overrides ? item : { ...item, category, overrides };
+    }),
+    [recurringItems, expenseCategories]
+  );
+
+  const saveExpenseCategories = useCallback(async (drafts: ExpenseCategoryDraft[]) => {
+    if (!user) throw new Error("Entre na sua conta para personalizar as categorias.");
+    const { categories, renames } = validateExpenseCategoryDraft(drafts);
+    const plan = buildCategoryRenamePlan(renames, {
+      transactions: normalizedTransactions,
+      recurringItems: normalizedRecurringItems,
+      budgets: userProfile.categoryBudgets || [],
+    });
+    await applyCategoryRenameWrites(user.uid, { transactions: plan.transactions, recurring: plan.recurring });
+    const categoryBudgets = validateCategoryBudgets(plan.budgets);
+    await saveUserProfile(user.uid, { expenseCategories: categories, categoryBudgets });
+    setUserProfile((previous) => ({ ...previous, expenseCategories: categories, categoryBudgets }));
+    return { renamedTransactions: plan.transactions.length };
+  }, [normalizedRecurringItems, normalizedTransactions, user, userProfile.categoryBudgets]);
 
   const updateCardLimit = useCallback((cardId: string, newLimit: number) => {
     const validLimit = Math.max(1, Math.round(newLimit * 100) / 100);
@@ -1600,8 +1658,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       cards: enrichedCards,
       activeCardId,
       activeCard,
-      transactions,
-      recurringItems,
+      transactions: normalizedTransactions,
+      recurringItems: normalizedRecurringItems,
       goals,
       isDataLoaded,
       mainBalance,
@@ -1616,6 +1674,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       deleteCard,
       updateUserProfile,
       saveCategoryBudgets,
+      expenseCategories,
+      saveExpenseCategories,
       addTransaction,
       reconcileCheckingBalance,
       updateTransaction,
@@ -1647,8 +1707,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       enrichedCards,
       activeCardId,
       activeCard,
-      transactions,
-      recurringItems,
+      normalizedTransactions,
+      normalizedRecurringItems,
+      expenseCategories,
+      saveExpenseCategories,
       goals,
       isDataLoaded,
       mainBalance,

@@ -18,7 +18,7 @@ import { RecurrenceType } from "@/types";
 import { Portal } from "./Portal";
 import { AutoConfirmToggle } from "./AutoConfirmToggle";
 import { getCategoryBudgetProgress } from "@/lib/utils/categoryBudgets";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/lib/utils/categories";
+import { INCOME_CATEGORIES, normalizeCategory, withCurrentCategory } from "@/lib/utils/categories";
 import { useCalendarDay } from "@/lib/hooks/useCalendarDay";
 import {
   sanitizeTextInput,
@@ -88,12 +88,12 @@ export function AddTransactionSheet({
   initialInvoiceKey,
   onAdd,
 }: AddTransactionSheetProps) {
-  const { cards, addTransaction, userProfile, transactions } = useWallet();
+  const { cards, addTransaction, userProfile, transactions, expenseCategories } = useWallet();
   const [type, setType] = useState<"despesa" | "receita">(initialType || "despesa");
   const [amountInput, setAmountInput] = useState("");
   const [title, setTitle] = useState("");
 
-  const [category, setCategory] = useState(initialType === "receita" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]);
+  const [category, setCategory] = useState(initialType === "receita" ? INCOME_CATEGORIES[0] : expenseCategories[0]);
   const [account, setAccount] = useState(initialAccount || accounts[0] || "Débito/Pix");
   const [dateInput, setDateInput] = useState(() => formatDateToInput(new Date()));
   const [datePreset, setDatePreset] = useState<"today" | "yesterday" | "custom">("today");
@@ -121,7 +121,7 @@ export function AddTransactionSheet({
       if (initialAccount) setAccount(initialAccount);
       if (initialType) {
         setType(initialType);
-        if (initialType !== type) setCategory(initialType === "receita" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]);
+        if (initialType !== type) setCategory(initialType === "receita" ? INCOME_CATEGORIES[0] : expenseCategories[0]);
         setRecurrenceType(initialType === "receita" ? "business_day_5" : "fixed_day");
       }
       const todayDay = new Date().getDate();
@@ -139,7 +139,7 @@ export function AddTransactionSheet({
   const current5thBusinessDay = get5thBusinessDay(currentYear, currentMonthIndex);
   const currentMonthName = MONTH_NAMES_PT[currentMonthIndex];
 
-  const categoriesList = type === "despesa" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+  const categoriesList = withCurrentCategory(type === "despesa" ? expenseCategories : INCOME_CATEGORIES, category);
   const checkingAccounts = cards
     .filter((card) => card.type === "checking")
     .map((card) => card.name);
@@ -158,7 +158,7 @@ export function AddTransactionSheet({
 
   const handleTypeChange = (nextType: "despesa" | "receita") => {
     setType(nextType);
-    setCategory(nextType === "despesa" ? EXPENSE_CATEGORIES[0] : INCOME_CATEGORIES[0]);
+    setCategory(nextType === "despesa" ? expenseCategories[0] : INCOME_CATEGORIES[0]);
     if (nextType === "receita") {
       setAccount(checkingAccounts[0] || accounts[0] || "Débito/Pix");
       setRecurrenceType("business_day_5");
@@ -1131,7 +1131,7 @@ export function AddTransactionSheet({
             if (!occurrence) return null;
             const budget = getCategoryBudgetProgress(userProfile.categoryBudgets || [], [...transactions, {
               amount: occurrence.amount, type: "despesa", account: effectiveAccount, category, occurredAt: occurrence.date,
-            }], occurrence.date.getFullYear(), occurrence.date.getMonth()).find((item) => item.category === category);
+            }], occurrence.date.getFullYear(), occurrence.date.getMonth()).find((item) => normalizeCategory(item.category, expenseCategories) === normalizeCategory(category, expenseCategories));
             return budget && budget.status !== "normal" ? <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Com este lançamento, {category} ficaria em {budget.percent}% do limite mensal de R$ {formatCurrency(budget.amount)}. {budget.remaining >= 0 ? `Restariam R$ ${formatCurrency(budget.remaining)}.` : `Excederia R$ ${formatCurrency(-budget.remaining)}.`}</p> : null;
           })()}
 

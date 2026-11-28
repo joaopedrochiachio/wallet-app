@@ -2,6 +2,7 @@ import { createElement } from "react";
 import {
   Car,
   Clapperboard,
+  Dumbbell,
   GraduationCap,
   HeartPulse,
   Home,
@@ -17,6 +18,7 @@ import { normalizeCategory } from "@/lib/utils/categories";
 const RULES: [RegExp, LucideIcon][] = [
   [/aliment|delivery|restaur|comida|lanche/i, Utensils],
   [/mercado/i, ShoppingCart],
+  [/esporte|academia|treino|futebol/i, Dumbbell],
   [/transporte|combust|uber|carro/i, Car],
   [/moradia|aluguel|casa|contas/i, Home],
   [/assinatura|lazer|stream|entreten/i, Clapperboard],

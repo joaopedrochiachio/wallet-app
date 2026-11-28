@@ -355,7 +355,8 @@ test("createSafeFinancialContext pseudonimiza cartões, metas, recorrências e c
   assert.equal(safeContext.commitments.recurringItems[0].category, "Saúde");
   assert.equal(safeContext.commitments.recurringItems[1].category, "Outros");
   assert.equal(safeContext.categories.find((item) => item.category === "Outros")?.total, 300);
-  assert.equal(safeContext.categories.find((item) => item.category === "Alimentação")?.total, 700);
+  assert.equal(safeContext.categories.find((item) => item.category === "Supermercado")?.total, 700);
+  assert.equal(safeContext.categories.find((item) => item.category === "Alimentação"), undefined);
 
   const serialized = JSON.stringify(safeContext);
   for (const sensitiveValue of [
@@ -376,6 +377,7 @@ test("createSafeFinancialContext pseudonimiza cartões, metas, recorrências e c
 
 test("categorias personalizadas são convertidas para Outros", () => {
   assert.equal(normalizeFinancialCategory("Alimentação & Delivery"), "Alimentação");
+  assert.equal(normalizeFinancialCategory("Supermercado"), "Supermercado");
   assert.equal(normalizeFinancialCategory("Assinaturas & Lazer"), "Assinaturas");
   assert.equal(normalizeFinancialCategory("Meu gasto privado com João"), "Outros");
 });

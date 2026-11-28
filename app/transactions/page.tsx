@@ -17,6 +17,7 @@ import {
   Building2,
   Car,
   CreditCard,
+  Dumbbell,
   FileText,
   Filter,
   HeartPulse,
@@ -108,8 +109,11 @@ function getTransactionIcon(category: string, type: "despesa" | "receita") {
   if (cat.includes("alimenta") || cat.includes("delivery") || cat.includes("restaurante")) {
     return <Utensils strokeWidth={1.5} size={15} />;
   }
-  if (cat.includes("supermercado")) {
+  if (cat.includes("mercado")) {
     return <ShoppingBag strokeWidth={1.5} size={15} />;
+  }
+  if (cat.includes("esporte") || cat.includes("academia")) {
+    return <Dumbbell strokeWidth={1.5} size={15} />;
   }
   if (cat.includes("transporte") || cat.includes("combustível") || cat.includes("uber")) {
     return <Car strokeWidth={1.5} size={15} />;

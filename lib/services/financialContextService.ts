@@ -232,6 +232,8 @@ export interface FinancialTelemetryInput {
 
 export const SAFE_FINANCIAL_CATEGORIES = [
   "Alimentação",
+  "Supermercado",
+  "Esporte",
   "Moradia",
   "Transporte",
   "Saúde",
@@ -1184,7 +1186,9 @@ function normalizeForComparison(value: string): string {
 export function normalizeFinancialCategory(category: string): SafeFinancialCategory {
   const normalized = normalizeForComparison(category);
 
-  if (/aliment|supermercado|delivery|restaurante/.test(normalized)) return "Alimentação";
+  if (/mercado|hortifruti|atacad/.test(normalized)) return "Supermercado";
+  if (/aliment|delivery|restaurante/.test(normalized)) return "Alimentação";
+  if (/esporte|academia|treino/.test(normalized)) return "Esporte";
   if (/moradia|aluguel|condominio|contas?\b|energia|eletric|agua/.test(normalized)) return "Moradia";
   if (/transport|combust|mobilidade|uber|taxi/.test(normalized)) return "Transporte";
   if (/saude|farmacia|medic|bem-estar/.test(normalized)) return "Saúde";

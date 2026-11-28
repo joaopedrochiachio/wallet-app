@@ -56,6 +56,7 @@ import { MacMenu } from "@/components/ui/macos/Menu";
 import { MacSegmentedControl } from "@/components/ui/macos/SegmentedControl";
 import { getBillCoverageForPeriod } from "@/lib/utils/goalBills";
 import { CashRunwayCard } from "@/components/planning/CashRunwayCard";
+import { withCurrentCategory } from "@/lib/utils/categories";
 
 const PLANNING_INCOME_CATEGORIES = [
   { value: "Salário / Extra", label: "Salário / Renda Principal" },
@@ -65,15 +66,9 @@ const PLANNING_INCOME_CATEGORIES = [
   { value: "Reembolso", label: "Reembolso / Outros" },
 ];
 
-const PLANNING_EXPENSE_CATEGORIES = [
-  { value: "Moradia & Contas", label: "Moradia & Contas Fixas" },
-  { value: "Assinaturas & Lazer", label: "Assinaturas & Lazer" },
-  { value: "Alimentação", label: "Alimentação & Supermercado" },
-  { value: "Transporte", label: "Transporte & Mobilidade" },
-  { value: "Saúde & Bem-estar", label: "Saúde & Bem-estar" },
-  { value: "Educação", label: "Educação" },
-  { value: "Outros", label: "Outros Compromissos" },
-];
+/** Gastos usam as categorias da pessoa (Perfil), mantendo a atual visível mesmo se saiu da lista. */
+const toCategoryOptions = (list: string[], current: string) =>
+  withCurrentCategory(list, current).map((name) => ({ value: name, label: name }));
 
 export default function PlanningPage() {
   const referenceDay = useCalendarDay();
@@ -92,6 +87,7 @@ export default function PlanningPage() {
     accountOptions,
     cards,
     transactions,
+    expenseCategories,
     goals,
   } = useWallet();
   const notify = useNotify();
@@ -1850,7 +1846,7 @@ export default function PlanningPage() {
                     variant="plain"
                     className="flex-1 min-w-0"
                     ariaLabel="Categoria"
-                    options={modalType === "income" ? PLANNING_INCOME_CATEGORIES : PLANNING_EXPENSE_CATEGORIES}
+                    options={modalType === "income" ? PLANNING_INCOME_CATEGORIES : toCategoryOptions(expenseCategories, newCategory)}
                   />
                 </div>
                 </div>
@@ -2353,7 +2349,7 @@ export default function PlanningPage() {
                     variant="plain"
                     className="flex-1 min-w-0"
                     ariaLabel="Categoria"
-                    options={editType === "income" ? PLANNING_INCOME_CATEGORIES : PLANNING_EXPENSE_CATEGORIES}
+                    options={editType === "income" ? PLANNING_INCOME_CATEGORIES : toCategoryOptions(expenseCategories, editCategory)}
                   />
                 </div>
                 </div>
