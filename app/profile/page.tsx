@@ -36,6 +36,7 @@ import {
 import { MacSegmentedControl } from "@/components/ui/macos/SegmentedControl";
 import { AppearanceCard } from "@/components/profile/AppearanceCard";
 import { ExpenseCategoriesCard } from "@/components/profile/ExpenseCategoriesCard";
+import { IntegrationsCard } from "@/components/profile/IntegrationsCard";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export default function ProfilePage() {
   const { userProfile, updateUserProfile, cards, mainBalance } = useWallet();
 
   // Abas de navegação segmentada Apple
-  const [activeTab, setActiveTab] = useState<"advisor" | "account" | "security">("advisor");
+  const [activeTab, setActiveTab] = useState<"advisor" | "account" | "security" | "integrations">("advisor");
 
   const [name, setName] = useState(userProfile.name);
   const [email, setEmail] = useState(userProfile.email);
@@ -261,7 +262,8 @@ export default function ProfilePage() {
 
       {/* Barra de Segmented Control Apple (MacBook / iOS Settings) */}
       <nav aria-label="Seções do Perfil" className="pt-1">
-        <div className="bg-[#E5E5EA]/70 p-1 rounded-2xl flex items-center gap-1 border border-black/[0.04]">
+        <div className="bg-[#E5E5EA]/70 p-1 rounded-2xl grid grid-cols-2 sm:grid-cols-4 items-center gap-1 border border-black/[0.04]">
+          <button type="button" onClick={() => setActiveTab("integrations")} className={`py-2 sm:py-2.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer ${activeTab === "integrations" ? "bg-white text-[#1D1D1F] font-semibold shadow-xs" : "text-[#86868B] hover:text-[#1D1D1F]"}`}>Integrações com IA</button>
           <button
             type="button"
             onClick={() => setActiveTab("advisor")}
@@ -591,6 +593,8 @@ export default function ProfilePage() {
           </div>
         </form>
       )}
+
+      {activeTab === "integrations" && <IntegrationsCard />}
 
       {/* ABA 3: SEGURANÇA, LGPD & CONTA */}
       {activeTab === "security" && (

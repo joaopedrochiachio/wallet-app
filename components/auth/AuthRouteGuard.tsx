@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { auth } from "@/lib/firebase";
 
-const PUBLIC_ROUTES = new Set(["/", "/login"]);
+const PUBLIC_ROUTES = new Set(["/", "/login", "/oauth/authorize"]);
 
 export function AuthRouteGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
